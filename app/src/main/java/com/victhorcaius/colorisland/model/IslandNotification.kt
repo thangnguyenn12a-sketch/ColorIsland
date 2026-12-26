@@ -98,5 +98,7 @@ data class IslandNotificationAction(
     val remoteInputKey: String? = null,
     val hasRemoteInput: Boolean = false,
     val icon: Bitmap? = null,
-    val viaView: Boolean = false
+    val viaView: Boolean = false,
+    /** Its app allows this button only on an unlocked phone. */
+    val needsUnlock: Boolean = false
 )

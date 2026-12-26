@@ -10,6 +10,8 @@
 package com.victhorcaius.colorisland.island
 
 import android.app.ActivityOptions
+import android.app.KeyguardManager
+import android.app.PendingIntent
 import android.app.RemoteInput
 import android.content.ClipData
 import android.content.ClipDescription
@@ -38,10 +40,26 @@ import com.victhorcaius.colorisland.util.quietly
 import com.victhorcaius.colorisland.util.sendIntentWithOptions
 
 /** What the buttons on a card do. */
-open class CardActions(private val context: Context, private val repository: INotificationRepository) {
+open class CardActions(
+    private val context: Context,
+    private val repository: INotificationRepository,
+    private val locked: () -> Boolean = { context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true },
+    private val afterUnlock: (() -> Unit) -> Unit = { UnlockActivity.run(context, it) }
+) {
 
-    /** Presses one of the card's own buttons. True when its app got it. */
-    open fun press(card: IslandNotification, action: IslandNotificationAction): Boolean = when {
+    /**
+     * Presses one of the card's own buttons. True when its app got it. A button that needs an unlocked phone asks for the
+     * unlock first and is pressed after it; until then this is false, so the card stays.
+     */
+    open fun press(card: IslandNotification, action: IslandNotificationAction): Boolean {
+        if (action.needsUnlock && locked()) {
+            afterUnlock { pressNow(card, action) }
+            return false
+        }
+        return pressNow(card, action)
+    }
+
+    private fun pressNow(card: IslandNotification, action: IslandNotificationAction): Boolean = when {
         card.mode == IslandMode.Flashlight -> true.also { TorchWatch.turnOff(context) }
         card.key == HotspotStateMonitor.KEY_HOTSPOT -> true.also { HotspotUtil.turnOff(context) }
         else -> {
@@ -90,9 +108,18 @@ open class CardActions(private val context: Context, private val repository: INo
         }
     }
 
+    /** On a locked phone the text is sent only after the unlock, and counts as taken so that it is not sent twice. */
     open fun reply(card: IslandNotification, action: IslandNotificationAction, text: String): Boolean {
         val intent = action.pendingIntent ?: return false
         val key = action.remoteInputKey ?: return false
+        if (locked()) {
+            afterUnlock { send(card, intent, key, text) }
+            return true
+        }
+        return send(card, intent, key, text)
+    }
+
+    private fun send(card: IslandNotification, intent: PendingIntent, key: String, text: String): Boolean {
         val filled = Intent()
         RemoteInput.addResultsToIntent(
             arrayOf(RemoteInput.Builder(key).build()), filled, Bundle().apply { putCharSequence(key, text) }

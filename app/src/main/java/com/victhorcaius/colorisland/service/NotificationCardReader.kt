@@ -42,7 +42,8 @@ internal object NotificationCardReader {
                     pendingIntent = action.actionIntent,
                     remoteInputKey = remoteInput?.resultKey ?: "key_text_reply",
                     hasRemoteInput = remoteInput != null,
-                    icon = if (mode == IslandMode.Music) icons.action(action, sbn.packageName) else null
+                    icon = if (mode == IslandMode.Music) icons.action(action, sbn.packageName) else null,
+                    needsUnlock = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && action.isAuthenticationRequired
                 )
             }
         }.orEmpty().let { base ->
@@ -76,7 +77,9 @@ internal object NotificationCardReader {
                                 pendingIntent = focusAction.actionIntent,
                                 remoteInputKey =
                                     remoteInput?.resultKey ?: "key_text_reply",
-                                hasRemoteInput = remoteInput != null
+                                hasRemoteInput = remoteInput != null,
+                                needsUnlock = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                                    focusAction.isAuthenticationRequired
                             )
                         }
                     }

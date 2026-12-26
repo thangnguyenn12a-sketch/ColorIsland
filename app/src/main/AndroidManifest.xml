@@ -166,6 +166,14 @@
             </intent-filter>
         </activity>
 
+        <!-- The unlock screen before a button or a reply that must not work on a locked phone. -->
+        <activity
+            android:name=".island.UnlockActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.ColorIsland.Unseen" />
+
         <!-- Lets the app something is dragged into read the shelf's copy of it. -->
         <provider
             android:name="androidx.core.content.FileProvider"
