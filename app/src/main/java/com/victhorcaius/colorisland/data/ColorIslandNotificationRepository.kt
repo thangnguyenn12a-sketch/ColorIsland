@@ -237,6 +237,8 @@ fun INotificationRepository.postSystemEvent(
 sealed interface ColorIslandCommand {
     data class CancelNotification(val key: String) : ColorIslandCommand
     data class ReplySent(val key: String) : ColorIslandCommand
+    /** The user swiped the card away; it leaves the shade only if it is safe to remove. */
+    data class SwipeDelete(val key: String) : ColorIslandCommand
     data class TimerStopped(val packageName: String) : ColorIslandCommand
     data class SeekTo(val packageName: String, val positionMs: Long) : ColorIslandCommand
     data class SkipNext(val packageName: String? = null) : ColorIslandCommand

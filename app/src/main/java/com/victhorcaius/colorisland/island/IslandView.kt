@@ -139,6 +139,9 @@ interface IslandWorld {
     fun close()
     fun hide()
 
+    /** The open [card] was swiped up and away. */
+    fun swipedUp(card: IslandNotification) {}
+
     /** A swipe to the side has ended, [way] 1 to the left, -1 to the right. */
     fun swipe(way: Int): Swiped
 
@@ -1094,6 +1097,8 @@ private fun Modifier.islandGestures(
         world.hold(true)
         touched(true)
         val onCard = stage == Stage.Card
+        // The card under the finger; another may take its place before the finger leaves
+        val pressed = scene().card
         if (onCard) {
             blob.light = down.position
             scope.launch { blob.lit.animateTo(1f, tween(130)) }
@@ -1168,7 +1173,10 @@ private fun Modifier.islandGestures(
             }
             Way.Up -> if (moved.y < -(if (stage == Stage.Card) 30f else 8f) * density || speed.y < -fast) {
                 world.buzz(HapticKind.Collapse)
-                if (stage == Stage.Card) world.close() else world.hide()
+                if (stage == Stage.Card) {
+                    pressed?.let(world::swipedUp)
+                    world.close()
+                } else world.hide()
             }
             Way.Down -> if (moved.y > 14f * density || speed.y > fast) {
                 if (stage == Stage.Capsule) {

@@ -54,6 +54,7 @@ import com.victhorcaius.colorisland.island.IslandFrame
 import com.victhorcaius.colorisland.island.IslandLook
 import com.victhorcaius.colorisland.island.IslandView
 import com.victhorcaius.colorisland.island.IslandWorld
+import com.victhorcaius.colorisland.model.SwipeDeleteRules
 import com.victhorcaius.colorisland.island.Rehearsal
 import com.victhorcaius.colorisland.island.Scene
 import com.victhorcaius.colorisland.island.ShelfCard
@@ -610,6 +611,11 @@ class ColorIslandOverlayService : AccessibilityService() {
         override fun turnTo(card: IslandNotification) = brain.turnTo(card.key)
         override fun close() = brain.close()
         override fun hide() = brain.hide()
+        override fun swipedUp(card: IslandNotification) {
+            if (settings.value.swipeUpDeletes && SwipeDeleteRules.cardAllows(card.mode, card.key)) {
+                notificationRepository.sendCommand(ColorIslandCommand.SwipeDelete(card.key))
+            }
+        }
         override fun swipe(way: Int) = brain.swipe(way)
         override fun hold(on: Boolean) {
             finger = on

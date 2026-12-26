@@ -83,6 +83,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import com.victhorcaius.colorisland.model.SwipeDeleteRules
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -185,6 +186,9 @@ class ColorIslandNotificationListenerService : NotificationListenerService() {
         when (command) {
             is ColorIslandCommand.CancelNotification -> {
                 forceCancelNotification(command.key)
+            }
+            is ColorIslandCommand.SwipeDelete -> {
+                swipeDelete(command.key)
             }
             is ColorIslandCommand.TimerStopped -> {
                 clocks.forgetTimer(command.packageName)
@@ -953,6 +957,24 @@ class ColorIslandNotificationListenerService : NotificationListenerService() {
             AppLogRecorder.e(TAG, "forceCancel failed", e)
         }
         notificationRepository.removeNotification(key)
+    }
+
+    /** Checks the notification as it is in the shade now, not the island's copy of it. */
+    private fun swipeDelete(key: String) {
+        val shade = inTheShade() ?: return
+        val sbn = shade.firstOrNull { it.key == key }
+        if (sbn != null) {
+            val n = sbn.notification
+            val allowed = sbn.isClearable && SwipeDeleteRules.notificationAllows(
+                flags = n.flags,
+                category = n.category,
+                hasMediaSession = n.extras.containsKey(Notification.EXTRA_MEDIA_SESSION),
+                usesChronometer = n.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER),
+                template = n.extras.getString(Notification.EXTRA_TEMPLATE)
+            )
+            if (!allowed) return
+        }
+        forceCancelNotification(key)
     }
 
     private fun removalDelayMs(key: String): Long {

@@ -179,6 +179,10 @@ internal fun IslandTab(editor: SettingsEditor, deck: DemoDeck, gate: Gate) {
     }
 
     Group(stringResource(R.string.gestures_title)) {
+        SwitchRow(
+            stringResource(R.string.swipe_delete), s.swipeUpDeletes, { on -> set { it.copy(swipeUpDeletes = on) } },
+            note = stringResource(R.string.swipe_delete_note)
+        )
         PlainRow(stringResource(R.string.gesture_tap), icon = Icons.Rounded.TouchApp)
         PlainRow(stringResource(R.string.gesture_side), icon = Icons.Rounded.Swipe)
         PlainRow(stringResource(R.string.gesture_show), icon = Icons.Rounded.CameraFront)
