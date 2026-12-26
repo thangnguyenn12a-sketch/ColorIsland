@@ -139,11 +139,9 @@ interface IslandWorld {
     fun close()
     fun hide()
 
-    /** The open [card] was swiped up and away. */
-    fun swipedUp(card: IslandNotification) {}
-
     /** A swipe to the side has ended, [way] 1 to the left, -1 to the right. */
-    fun swipe(way: Int): Swiped
+    /** A swipe to the side, [on] the event that was under the finger, if one was. */
+    fun swipe(way: Int, on: IslandNotification?): Swiped
 
     /** A finger is on the island, or has left it. */
     fun hold(on: Boolean)
@@ -1101,9 +1099,11 @@ private fun Modifier.islandGestures(
         world.hold(true)
         touched(true)
         val onCard = stage == Stage.Card
-        // The card under the finger; another may take its place before the finger leaves
-        // A swipe that starts on the list below is not about the first card
-        val pressed = scene().card.takeIf { onCard && down.position.y <= blob.extent(at).bottom - listed() }
+        // The event under the finger; another may take its place before the finger leaves. A swipe that starts on the
+        // list below an open card is not about the first one, and with the island away there is none
+        val pressed = scene().card.takeIf {
+            stage == Stage.Capsule || onCard && down.position.y <= blob.extent(at).bottom - listed()
+        }
         if (onCard) {
             blob.light = down.position
             scope.launch { blob.lit.animateTo(1f, tween(130)) }
@@ -1170,7 +1170,7 @@ private fun Modifier.islandGestures(
                 }
                 Stage.Unlock -> Unit
             }
-            Way.Side -> if (meant) when (world.swipe(if (moved.x < 0f) 1 else -1)) {
+            Way.Side -> if (meant) when (world.swipe(if (moved.x < 0f) 1 else -1, pressed)) {
                 Swiped.ToAnother -> world.buzz(HapticKind.Swipe)
                 Swiped.Away -> world.buzz(HapticKind.Collapse)
                 Swiped.Back -> world.buzz(HapticKind.Expand)
@@ -1178,10 +1178,7 @@ private fun Modifier.islandGestures(
             }
             Way.Up -> if (moved.y < -(if (stage == Stage.Card) 30f else 8f) * density || speed.y < -fast) {
                 world.buzz(HapticKind.Collapse)
-                if (stage == Stage.Card) {
-                    pressed?.let(world::swipedUp)
-                    world.close()
-                } else world.hide()
+                if (stage == Stage.Card) world.close() else world.hide()
             }
             Way.Down -> if (moved.y > 14f * density || speed.y > fast) {
                 if (stage == Stage.Capsule) {

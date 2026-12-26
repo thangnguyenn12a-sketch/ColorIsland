@@ -406,7 +406,7 @@ private fun PhoneScreen(
             override fun turnTo(card: IslandNotification) = deck.brain.turnTo(card.key)
             override fun close() = deck.brain.close()
             override fun hide() = deck.brain.hide()
-            override fun swipe(way: Int): Swiped = deck.brain.swipe(way)
+            override fun swipe(way: Int, on: IslandNotification?): Swiped = deck.brain.swipe(way)
             override fun hold(on: Boolean) {
                 finger = on
                 deck.brain.hold(on)

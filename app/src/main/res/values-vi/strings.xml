@@ -121,8 +121,9 @@
     <string name="uninstall">Gỡ ColorIsland</string>
     <string name="uninstall_note">Gỡ app thì biểu tượng, thông báo nổi và các cài đặt gỡ lỗi trở lại như cũ.</string>
     <string name="gesture_side">Vuốt trái hoặc phải để sang thông báo kế bên, vuốt ngược lại để về thông báo cũ. Vuốt quá cái cuối cùng thì đảo ẩn đi</string>
-    <string name="swipe_delete">Vuốt lên để xóa thông báo</string>
-    <string name="swipe_delete_note">Vuốt lên trên thẻ thông báo đang mở sẽ xóa luôn khỏi ngăn thông báo. Cuộc gọi, nhạc, hẹn giờ và thông báo đang chạy vẫn được giữ.</string>
+    <string name="swipe_delete">Vuốt trái để xóa thông báo</string>
+    <string name="swipe_delete_note">Vuốt sang trái trên đảo thu nhỏ hoặc thẻ đang mở để xóa thông báo đang hiện khỏi ngăn thông báo và xem cái kế tiếp. Vuốt sang phải để chuyển qua các thông báo. Cuộc gọi, nhạc, hẹn giờ và thông báo đang chạy không bao giờ bị xóa.</string>
+    <string name="gesture_side_delete">Vuốt trái để xóa thông báo đang hiện, vuốt phải để chuyển qua các thông báo, hết thì quay vòng. Cái không xóa được thì vuốt trái vẫn chuyển như cũ</string>
     <string name="gesture_up">Vuốt lên để ẩn tất cả cùng lúc</string>
     <string name="try_no_listener">Android chưa chuyển thông báo cho ColorIsland nên tin nhắn chưa lên đảo. App đang tự nối lại, xem ở tab Hệ thống.</string>
     <string name="place_title">Vị trí và kích thước</string>

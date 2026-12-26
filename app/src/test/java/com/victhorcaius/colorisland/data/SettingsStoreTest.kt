@@ -66,7 +66,7 @@ class SettingsStoreTest {
             autoExpandOnNotification = false, dnd = DndChoice.Off, showMusicLyrics = false, bubbles = 1,
             middle = listOf(MiddleKind.Message, MiddleKind.Music), spinCover = false, effects = false, showOnLockScreen = false, hideAllOnLockScreen = true,
             lockScreenPrivacy = "AppIconOnly", hideInFullscreen = false, hideIconsBehindIsland = false, clockGap = 0, batteryGap = 17,
-            blockSystemPopups = false, swipeUpDeletes = true, keepAlive = false, stockIslandOff = false, themeMode = "light", recordLogs = true
+            blockSystemPopups = false, swipeLeftDeletes = true, keepAlive = false, stockIslandOff = false, themeMode = "light", recordLogs = true
         )
         val store = mutablePreferencesOf()
         writeSettings(store, changed)

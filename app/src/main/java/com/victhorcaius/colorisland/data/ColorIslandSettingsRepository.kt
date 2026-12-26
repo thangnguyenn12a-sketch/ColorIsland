@@ -117,7 +117,7 @@ internal fun readSettings(p: Preferences): ColorIslandSettings {
         clockGap = (p[Keys.ClockGap] ?: d.clockGap).coerceIn(ColorIslandSettings.GAP),
         batteryGap = (p[Keys.BatteryGap] ?: d.batteryGap).coerceIn(ColorIslandSettings.GAP),
         blockSystemPopups = p[Keys.BlockPopups] ?: d.blockSystemPopups,
-        swipeUpDeletes = p[Keys.SwipeUpDeletes] ?: d.swipeUpDeletes,
+        swipeLeftDeletes = p[Keys.SwipeUpDeletes] ?: d.swipeLeftDeletes,
         keepAlive = p[Keys.KeepAlive] ?: d.keepAlive,
         stockIslandOff = p[Keys.StockOff] ?: d.stockIslandOff,
         shelf = p[Keys.Shelf] ?: d.shelf,
@@ -158,7 +158,7 @@ internal fun writeSettings(p: MutablePreferences, s: ColorIslandSettings) {
     p[Keys.ClockGap] = s.clockGap
     p[Keys.BatteryGap] = s.batteryGap
     p[Keys.BlockPopups] = s.blockSystemPopups
-    p[Keys.SwipeUpDeletes] = s.swipeUpDeletes
+    p[Keys.SwipeUpDeletes] = s.swipeLeftDeletes
     p[Keys.KeepAlive] = s.keepAlive
     p[Keys.StockOff] = s.stockIslandOff
     p[Keys.Shelf] = s.shelf

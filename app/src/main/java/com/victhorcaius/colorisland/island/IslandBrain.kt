@@ -331,7 +331,7 @@ class IslandBrain(private val scope: CoroutineScope, private val clock: () -> Lo
      * before. Beyond the last one on either side everything goes behind the lens, and a swipe there brings it back. So does
      * the plain island when nothing else is there.
      */
-    fun swipe(way: Int): Swiped {
+    fun swipe(way: Int, around: Boolean = false): Swiped {
         if (covered || aside || typing || unlock != null) return Swiped.Nowhere
         val now = current() ?: return when {
             reveal() -> Swiped.Back
@@ -342,7 +342,10 @@ class IslandBrain(private val scope: CoroutineScope, private val clock: () -> Lo
             else -> Swiped.Nowhere
         }
         val groups = groups()
-        val next = groups.getOrNull(groups.indexOfFirst { it.first().group == now.group } + way)
+        val at = groups.indexOfFirst { it.first().group == now.group }
+        // Going round, there is no end to hide behind; with nothing else there the finger leads nowhere
+        val next = if (around) groups[Math.floorMod(at + way, groups.size)].takeIf { groups.size > 1 }
+            ?: return Swiped.Nowhere else groups.getOrNull(at + way)
         if (next == null) {
             if (cards.all { it.mustStay() || it.key in away }) return Swiped.Nowhere
             hide()
@@ -356,6 +359,28 @@ class IslandBrain(private val scope: CoroutineScope, private val clock: () -> Lo
         publish()
         restartTimers()
         return Swiped.ToAnother
+    }
+
+    /**
+     * The event in the middle has been swiped off the phone: it goes at once and the next one takes its place, on an open
+     * island without closing. False, and nothing happens, when [key] is not the one in the middle.
+     */
+    fun swipeAway(key: String): Boolean {
+        if (covered || aside || typing || unlock != null) return false
+        val now = current()?.takeIf { it.key == key } ?: return false
+        val groups = groups()
+        val at = groups.indexOfFirst { it.first().group == now.group }
+        val next = groups[at].firstOrNull { it.key != key }
+            ?: groups[Math.floorMod(at + 1, groups.size)].first().takeIf { it.group != now.group }
+        away += key
+        focus = next?.key
+        next?.let { pick(it.group) }
+        turn = if (next == null) 0 else 1
+        if (next == null) shut() else if (open) openedByUser = true
+        brief = false
+        publish()
+        restartTimers()
+        return true
     }
 
     /** Everything that waits behind the lens is there again, beginning with what was seen last. */

@@ -54,6 +54,7 @@ import com.victhorcaius.colorisland.island.IslandFrame
 import com.victhorcaius.colorisland.island.IslandLook
 import com.victhorcaius.colorisland.island.IslandView
 import com.victhorcaius.colorisland.island.IslandWorld
+import com.victhorcaius.colorisland.island.Swiped
 import com.victhorcaius.colorisland.model.SwipeDeleteRules
 import com.victhorcaius.colorisland.island.Rehearsal
 import com.victhorcaius.colorisland.island.Scene
@@ -611,12 +612,16 @@ class ColorIslandOverlayService : AccessibilityService() {
         override fun turnTo(card: IslandNotification) = brain.turnTo(card.key)
         override fun close() = brain.close()
         override fun hide() = brain.hide()
-        override fun swipedUp(card: IslandNotification) {
-            if (settings.value.swipeUpDeletes && SwipeDeleteRules.cardAllows(card.mode, card.key)) {
-                notificationRepository.sendCommand(ColorIslandCommand.SwipeDelete(card.key))
+        override fun swipe(way: Int, on: IslandNotification?): Swiped {
+            if (!settings.value.swipeLeftDeletes) return brain.swipe(way)
+            // To the right it only goes round; to the left it deletes what may be deleted
+            if (way < 0) return brain.swipe(way, around = true)
+            if (on != null && on.deletable && SwipeDeleteRules.cardAllows(on.mode, on.key) && brain.swipeAway(on.key)) {
+                notificationRepository.sendCommand(ColorIslandCommand.SwipeDelete(on.key))
+                return Swiped.Away
             }
+            return brain.swipe(way)
         }
-        override fun swipe(way: Int) = brain.swipe(way)
         override fun hold(on: Boolean) {
             finger = on
             engaged.value = on || brain.scene.value.stage == Stage.Card

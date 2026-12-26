@@ -795,6 +795,7 @@ class ColorIslandNotificationListenerService : NotificationListenerService() {
         val barProgressMax = notification.extras.getInt(Notification.EXTRA_PROGRESS_MAX, 0)
         val textPercent = if (barProgressMax <= 0) transferVerdict?.percent else null
         return IslandNotification(
+            deletable = mayBeSwipedAway(sbn, mode),
             key = sbn.key,
             packageName = sbn.packageName,
             appName = content.appName,
@@ -963,19 +964,22 @@ class ColorIslandNotificationListenerService : NotificationListenerService() {
     private fun swipeDelete(key: String) {
         val shade = inTheShade() ?: return
         val sbn = shade.firstOrNull { it.key == key }
-        if (sbn != null) {
+        if (sbn != null && !(sbn.isClearable && mayBeSwipedAway(sbn, IslandMode.Notification))) return
+        forceCancelNotification(key)
+    }
+
+    /** False whenever something cannot be read. */
+    private fun mayBeSwipedAway(sbn: StatusBarNotification, mode: IslandMode): Boolean =
+        mode == IslandMode.Notification && runCatching {
             val n = sbn.notification
-            val allowed = sbn.isClearable && SwipeDeleteRules.notificationAllows(
+            SwipeDeleteRules.notificationAllows(
                 flags = n.flags,
                 category = n.category,
                 hasMediaSession = n.extras.containsKey(Notification.EXTRA_MEDIA_SESSION),
                 usesChronometer = n.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER),
                 template = n.extras.getString(Notification.EXTRA_TEMPLATE)
             )
-            if (!allowed) return
-        }
-        forceCancelNotification(key)
-    }
+        }.getOrDefault(false)
 
     private fun removalDelayMs(key: String): Long {
         val card = notificationRepository.notifications.value.firstOrNull { it.key == key }

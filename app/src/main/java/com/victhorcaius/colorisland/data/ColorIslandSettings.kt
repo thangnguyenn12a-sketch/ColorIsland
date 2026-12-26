@@ -75,8 +75,8 @@ data class ColorIslandSettings(
     val batteryGap: Int = 5,
     /** The module keeps notifications from popping up over the island; they still go to the shade. */
     val blockSystemPopups: Boolean = true,
-    /** A swipe up on an open notification card also takes it out of the notification shade. */
-    val swipeUpDeletes: Boolean = false,
+    /** A swipe left deletes the notification shown from the shade; a swipe right goes round them. */
+    val swipeLeftDeletes: Boolean = false,
     /** Started again whenever something stopped it. */
     val keepAlive: Boolean = true,
     /** ColorOS's own capsule and live alerts are off while the island is on. */

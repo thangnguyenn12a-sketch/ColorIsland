@@ -121,8 +121,9 @@
     <string name="uninstall">Uninstall ColorIsland</string>
     <string name="uninstall_note">Without the app, icons, pop-ups and the debugging settings are back as they were.</string>
     <string name="gesture_side">Swipe left or right for the notification next to it, and back again for the one before. Past the last one the island hides</string>
-    <string name="swipe_delete">Swipe up to delete notification</string>
-    <string name="swipe_delete_note">Swiping up on an open notification card also removes it from the notification shade. Calls, music, timers and ongoing notifications stay.</string>
+    <string name="swipe_delete">Swipe left to delete notification</string>
+    <string name="swipe_delete_note">Swipe left on the small island or an open card to delete the notification shown, also from the notification shade, and see the next one. Swipe right to go through them. Calls, music, timers and ongoing notifications are never deleted.</string>
+    <string name="gesture_side_delete">Swipe left to delete the notification shown, swipe right to go through the others and round again. What cannot be deleted moves on as usual when swiped left</string>
     <string name="gesture_up">Swipe up to hide everything at once</string>
     <string name="try_no_listener">Android does not hand notifications to ColorIsland yet, so messages do not reach the island. The app keeps trying, see the System tab.</string>
     <string name="place_title">Position and size</string>

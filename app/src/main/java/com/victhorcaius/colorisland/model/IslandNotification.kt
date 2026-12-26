@@ -71,7 +71,9 @@ data class IslandNotification(
     /** One-tap chips: the replies the app gives and the ones Android's assistant suggests. */
     val suggestedReplies: List<String> = emptyList(),
     /** A Copy code action Android's assistant added, it is not among the app's own actions. */
-    val systemCopyAction: IslandNotificationAction? = null
+    val systemCopyAction: IslandNotificationAction? = null,
+    /** An ordinary notification that a swipe may take out of the shade. See [SwipeDeleteRules]. */
+    val deletable: Boolean = false
 ) {
     val isLoud: Boolean
         get() = !isSilent

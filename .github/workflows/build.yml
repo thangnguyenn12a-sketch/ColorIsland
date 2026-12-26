@@ -5,7 +5,7 @@ on:
     branches: [fixes]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -72,3 +72,12 @@ jobs:
         with:
           name: colorisland-build
           path: out
+      # A throwaway branch for fetching the unsigned APK with git; it is deleted after signing
+      - name: Put the unsigned APK on a branch
+        if: github.ref == 'refs/heads/fixes'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir ../handover && cp out/*.apk out/apksigner.jar ../handover/ && cd ../handover
+          git init -q && git add . && git -c user.name=ci -c user.email=ci@localhost commit -qm "unsigned build of $GITHUB_SHA"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:refs/heads/build-output
