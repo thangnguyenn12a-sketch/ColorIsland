@@ -53,6 +53,20 @@ jobs:
           cp -r app/build/reports/. out/reports/ || true
           cp "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/lib/apksigner.jar" out/
           echo "checks=${{ steps.checks.outcome }} release=${{ steps.release.outcome }}" > out/result.txt
+      - name: Compare failures with upstream
+        if: always()
+        run: |
+          for side in "$GITHUB_WORKSPACE/../upstream" "$GITHUB_WORKSPACE"; do
+            [ "$side" = "$GITHUB_WORKSPACE" ] && name=fixes log=out/fixes.log || name=upstream log=out/upstream.log
+            grep -E "Test.*FAILED$|tests completed|^e: |Lint found" "$log" | sed "s/^/$name TEST /" || true
+            find "$side/app/build" -name 'lint-results*.xml' | head -1 | xargs -r python3 -c '
+          import sys, xml.etree.ElementTree as E
+          for i in E.parse(sys.argv[2]).findall("issue"):
+              l = i.find("location")
+              if i.get("severity") in ("Error", "Fatal"):
+                  print(sys.argv[1], "LINT", i.get("id"), l.get("file").split("/src/")[-1], l.get("line"))
+          ' "$name"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
