@@ -284,6 +284,15 @@ class SystemEventReceiver(
         }
     }
 
+    /** Changes only a card that is still there: nothing is posted again, opened again or timed again. */
+    private fun refreshBatteryNumber(category: String, batteryPct: Int) {
+        if (batteryPct == lastBatteryPct) return
+        lastBatteryPct = batteryPct
+        notificationRepository.updateNotification("system_battery") { card ->
+            if (card.category == category) card.copy(text = "$batteryPct%") else card
+        }
+    }
+
     private fun updateBatteryState(context: Context, intent: Intent?, autoExpand: Boolean) {
         if (System.currentTimeMillis() < unpluggedCardUntil) return
         val intentToUse = getBatteryIntent(context, intent)
@@ -302,8 +311,11 @@ class SystemEventReceiver(
 
         if (isPowerSave) {
             val title = say("Đang tiết kiệm pin", "Battery Saver ON")
-            // Announced once per state, not again for every percent after
-            if (!autoExpand && title == lastBatteryTitle) return
+            // Announced once per state; after that only the number follows the battery
+            if (!autoExpand && title == lastBatteryTitle) {
+                refreshBatteryNumber("battery_saver", batteryPct)
+                return
+            }
             lastBatteryPct = batteryPct
             lastBatteryTitle = title
             scheduleWarningRemoval("battery_saver")
@@ -327,7 +339,10 @@ class SystemEventReceiver(
             val title = say("Pin yếu", "Low Battery")
             val tier = if (batteryPct < 10) 2 else 1
             val reachedCritical = tier > lastLowTier && tier == 2 && lastBatteryTitle == title
-            if (!autoExpand && title == lastBatteryTitle && tier <= lastLowTier) return
+            if (!autoExpand && title == lastBatteryTitle && tier <= lastLowTier) {
+                refreshBatteryNumber("battery_low", batteryPct)
+                return
+            }
             lastBatteryPct = batteryPct
             lastBatteryTitle = title
             lastLowTier = tier
