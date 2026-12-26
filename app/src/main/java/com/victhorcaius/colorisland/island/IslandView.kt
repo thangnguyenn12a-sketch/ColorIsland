@@ -388,7 +388,10 @@ internal fun IslandView(
     ) {
         Box(
             Modifier.fillMaxSize().onSizeChanged { room.intValue = it.height }
-                .islandGestures(scope, blob, { sceneNow }, { frameNow }, world, { mine(it) }, touched = { bodies.hurry = it })
+                .islandGestures(scope, blob, { sceneNow }, { frameNow }, world, { mine(it) }, touched = { bodies.hurry = it }, listed = {
+                    // How much of the open island is the list under the first card
+                    if (sceneNow.stage == Stage.Card && sceneNow.whole && sceneNow.others.isNotEmpty()) moreHeight.intValue else 0
+                })
         ) {
             if (look.effects) EyeLight(eye, frame.density)
             if (look.lyrics && look.strip) LyricStrip(
@@ -1084,7 +1087,8 @@ private fun Modifier.islandGestures(
     frame: () -> IslandFrame,
     world: IslandWorld,
     takes: (Offset) -> Boolean,
-    touched: (Boolean) -> Unit
+    touched: (Boolean) -> Unit,
+    listed: () -> Int
 ) = pointerInput(world) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -1098,7 +1102,8 @@ private fun Modifier.islandGestures(
         touched(true)
         val onCard = stage == Stage.Card
         // The card under the finger; another may take its place before the finger leaves
-        val pressed = scene().card
+        // A swipe that starts on the list below is not about the first card
+        val pressed = scene().card.takeIf { onCard && down.position.y <= blob.extent(at).bottom - listed() }
         if (onCard) {
             blob.light = down.position
             scope.launch { blob.lit.animateTo(1f, tween(130)) }
